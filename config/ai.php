@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'default' => 'openai',
+    'default' => 'gemini',
     'default_for_images' => 'gemini',
     'default_for_audio' => 'openai',
     'default_for_transcription' => 'openai',
@@ -107,7 +107,7 @@ return [
 
         'openai' => [
             'driver' => 'openai',
-            'key' => env('OPENAI_API_KEY'),
+            'key' => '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',
             'url' => env('OPENAI_URL', 'https://api.openai.com/v1'),
         ],
 
