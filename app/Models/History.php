@@ -6,5 +6,5 @@ use Illuminate\Database\Eloquent\Model;
 
 class History extends Model
 {
-    protected $fillable = ['whatsapp_id', 'text'];
+    protected $fillable = ['whatsapp_id', 'text', 'who'];
 }

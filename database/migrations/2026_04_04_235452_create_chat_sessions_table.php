@@ -14,12 +14,11 @@ return new class extends Migration
         Schema::create('chat_sessions', function (Blueprint $table) {
             $table->id();
             $table->string('whatsapp');
-            $table->string('mensagem')->nullable();
             $table->string('nome')->nullable();
             $table->string('email')->nullable();
             $table->string('latitude')->nullable();
             $table->string('longitude')->nullable();
-            $table->timestamps();
+            $table->string('cidade')->nullable();
             $table->timestamps();
         });
     }

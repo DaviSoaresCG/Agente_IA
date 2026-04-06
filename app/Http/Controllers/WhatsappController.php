@@ -15,11 +15,19 @@ class WhatsappController extends Controller
 
     public function receberMensagem(Request $request)
     {
-        // 1. O Twilio manda a mensagem no campo 'Body' e o número no 'From'
         $texto = $request->input('Body'); 
-        $telefoneRemetente = $request->input('From'); // Vem no formato "whatsapp:+55119..."
+        $telefoneRemetente = $request->input('From'); 
 
         Log::info("Mensagem do Twilio de {$telefoneRemetente}: {$texto}");
+
+        if ($request->has('Latitude') && $request->has('Longitude')) {
+            $lat = $request->input('Latitude');
+            $lon = $request->input('Longitude');
+            
+            $cidade = $this->descobrirCidadePorGeolocalizacao($lat, $lon);
+            
+            $texto = "Eu enviei minha geolocalização. Minha cidade é: " . $cidade;
+    }
 
 
        // $sessao = ChatSession::firstOrCreate(['whatsapp' => $telefoneRemetente]);
@@ -38,13 +46,13 @@ class WhatsappController extends Controller
         History::create([
             'whatsapp_id' => $telefoneRemetente,
             'text' => $texto,
-            'who' => 'user'
+            'who' => 'user',
         ]);
 
         History::create([
             'whatsapp_id' => $telefoneRemetente,
             'text' => $mensagemGerada,
-            'who' => 'agent'
+            'who' => 'agent',
         ]);
 
         // 4. Retorna 200 OK vazio para o Twilio saber que deu tudo certo
@@ -69,5 +77,22 @@ class WhatsappController extends Controller
         if ($resposta->failed()) {
             Log::error("Erro ao enviar pelo Twilio: " . $resposta->body());
         }
+    }
+
+    private function descobrirCidadePorGeolocalizacao($lat, $lon)
+    {
+        //api do OpenStreetMAp
+        $url = "https://nominatim.openstreetmap.org/reverse?lat={$lat}&lon={$lon}&format=json";
+        $resposta = Http::withHeaders([
+            'User-Agent' => 'BotLaravelTeste/1.0'
+        ])->get($url);
+
+        if($resposta->successful()){
+            $dados = $resposta->json();
+
+            $endereco = $dados['address'] ?? [];
+            return $endereco['city'] ?? $endereco['town'] ?? $endereco['village'] ?? 'Cidade desconhecida';
+        }
+        return "Nao foi possivel identificar a cidade";
     }
 }

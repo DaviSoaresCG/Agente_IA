@@ -6,5 +6,5 @@ use Illuminate\Database\Eloquent\Model;
 
 class ChatSession extends Model
 {
-    protected $fillable = ['whatsapp', 'etapa_atual', 'nome', 'email', 'latitude', 'longitude'];
+    protected $fillable = ['whatsapp', 'nome', 'email', 'latitude', 'longitude', 'cidade'];
 }

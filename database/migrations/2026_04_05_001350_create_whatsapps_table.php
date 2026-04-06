@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('whatsapps', function (Blueprint $table) {
             $table->id();
-            $table->string('phone')->unique();
+            $table->string('whatsapp')->unique();
             $table->string('name')->nullable();
             $table->string('email')->nullable();
             $table->string('latitude')->nullable();
