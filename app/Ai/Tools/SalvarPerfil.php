@@ -43,41 +43,41 @@ class SalvarPerfil implements Tool
         Log::info("Argumentos destrancados com sucesso: ", $args);
 
         // Captura o que vier explícito
-        $nome = $args['nome'] ?? null;
-        $email = $args['email'] ?? null;
-        $latitude = $args['latitude'] ?? null;
-        $longitude = $args['longitude'] ?? null;
-        $cidade = $args['cidade'] ?? null;
+        $nome = $args['nome'] ?? $args['Nome'] ?? null;
+        $email = $args['email'] ?? $args['Email'] ?? $args['E-mail'] ?? null;
+        $latitude = $args['latitude'] ?? $args['Latitude'] ?? null;
+        $longitude = $args['longitude'] ?? $args['Longitude'] ?? null;
+        $cidade = $args['cidade'] ?? $args['Cidade'] ?? null;
 
-        // Se a IA mandar tudo misturado na chave genérica "value"
+        // 2. Se a IA mandar tudo misturado na chave genérica "value"
         if (isset($args['value'])) {
             $valorMisturado = $args['value'];
 
-            // O Regex escaneia a string procurando o formato exato de um e-mail
-            preg_match('/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/', $valorMisturado, $matches);
-            $emailEncontrado = $matches[0] ?? null;
+            // Extração Cirúrgica do E-mail
+            preg_match('/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/', $valorMisturado, $matchEmail);
+            $email = $email ?? $matchEmail[0] ?? null;
 
-            if ($emailEncontrado) {
-                // Achamos o e-mail! Salvamos ele limpinho.
-                $email = $email ?? $emailEncontrado;
-                
-                // Agora "limpamos" o e-mail e vírgulas da frase original para ver se sobrou o nome
-                $sobra = trim(str_replace([$emailEncontrado, ','], '', $valorMisturado));
-                
-                if (!empty($sobra) && empty($nome)) {
-                    $nome = $sobra;
-                }
-            } else {
-                // Se não tem @, assumimos que a IA mandou apenas o nome
-                $nome = $nome ?? $valorMisturado;
+            // Extração Cirúrgica do Nome (Procura pela etiqueta "Nome:")
+            preg_match('/Nome:\s*([^,;\n]+)/i', $valorMisturado, $matchNome);
+            $nome = $nome ?? (isset($matchNome[1]) ? trim($matchNome[1]) : null);
+
+            // Extração Cirúrgica da Cidade
+            preg_match('/(?:Cidade|Localização):\s*([^,;\n]+)/i', $valorMisturado, $matchCidade);
+            $cidade = $cidade ?? (isset($matchCidade[1]) ? trim($matchCidade[1]) : null);
+
+            // Fallback de segurança se a IA não mandar etiquetas, apenas o texto puro
+            if (empty($nome) && !empty($valorMisturado) && !str_contains($valorMisturado, ':')) {
+                $nome = trim($valorMisturado);
             }
         }
 
-        Log::info("Variáveis LIMPAS e prontas - Nome: " . ($nome ?? 'NULO') . " | Email: " . ($email ?? 'NULO'));
+        Log::info("Variáveis LIMPAS - Nome: " . ($nome ?? 'NULO') . " | Email: " . ($email ?? 'NULO') . " | Cidade: " . ($cidade ?? 'NULO'));
 
+        // 3. Montando os dados corretamente (Corrigido: Adicionando a cidade aqui!)
         $dadosParaSalvar = array_filter([
             'nome' => $nome,
             'email' => $email,
+            'cidade' => $cidade, // Agora sim o Laravel vai salvar!
             'latitude' => $latitude,
             'longitude' => $longitude
         ]);
